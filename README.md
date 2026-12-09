@@ -22,4 +22,4 @@ The code is in `calc.js`; `calc.test.js` checks it (`node --test`).
 
 It is a static site with no build step and no dependencies. Serve the folder with any web server, e.g. `python3 -m http.server`, and open http://localhost:8000. It is published with GitHub Pages from the `main` branch.
 
-Unofficial fan tool, not affiliated with IronOak Games.
+Unofficial fan tool, not affiliated with IronOak Games. The stat icons in `icons/` are © IronOak Games, taken from the [For The King wiki](https://fortheking.wiki.gg/wiki/Stats_(FTK2)).

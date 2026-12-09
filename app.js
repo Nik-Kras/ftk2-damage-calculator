@@ -2,7 +2,6 @@ import {
   ROLL_STATS, CHARACTER_KEYS, MAX_SLOTS, MAX_FOCUS, clamp,
   analyzeWeapon, defaultState, toSaveFile, fromSaveFile,
 } from './calc.js';
-import { GLYPHS } from './icons.js';
 
 const STATS = {
   str: { name: 'Strength' },
@@ -55,31 +54,13 @@ function icon(d, { size = 20, stroke = 'currentColor', width = 2, fill = 'none' 
   return svg;
 }
 
-const CREAM = '#EDE0C6';
-const CARVE = '#2B1D14';
+// Original game icons from the For The King wiki, saved in icons/<stat>.png.
+const ICON_FILES = new Set(['str', 'vit', 'int', 'awa', 'tal', 'spd', 'lck']);
 
 function statIcon(key, size = 36) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const glyph = size > 32 ? 24 : 22;
-  const svg = document.createElementNS(ns, 'svg');
-  for (const [k, v] of Object.entries({ width: glyph, height: glyph, viewBox: '0 0 24 24', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
-  for (const [kind, d, transform] of GLYPHS[key]) {
-    const path = document.createElementNS(ns, 'path');
-    path.setAttribute('d', d);
-    if (transform) path.setAttribute('transform', transform);
-    if (kind === 'f') {
-      path.setAttribute('fill', CREAM);
-    } else {
-      path.setAttribute('fill', 'none');
-      path.setAttribute('stroke', kind === 'c' ? CARVE : CREAM);
-      path.setAttribute('stroke-width', '1.5');
-      path.setAttribute('stroke-linecap', 'round');
-      path.setAttribute('stroke-linejoin', 'round');
-    }
-    svg.append(path);
-  }
+  if (!ICON_FILES.has(key)) return null;
   const node = el('span', { class: 'stat-icon', style: `width:${size}px;height:${size}px` });
-  node.append(svg);
+  node.append(el('img', { src: `icons/${key}.png`, alt: '', width: String(size - 12), height: String(size - 12) }));
   return node;
 }
 

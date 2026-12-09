@@ -244,3 +244,4 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .bonus-fields input { width: 90px; }
 
 footer { font-size: 14px; color: #A8977A; text-align: center; }
+footer a { color: #CDB98F; }
