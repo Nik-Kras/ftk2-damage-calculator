@@ -1,0 +1,25 @@
+# For The King II Damage Calculator
+
+A free, unofficial calculator for For The King II. Enter your character's stats and your weapons, and see:
+
+- **Leaderboard**: expected damage of each weapon, with 0, 1, 2… Focus spent.
+- **Chance to deal each damage**: for every weapon, the chance of each damage value at each Focus level.
+
+You can keep several characters and many weapons, switch weapons in and out of the results, and save or load everything as a `.json` file (Export / Import).
+
+## The maths
+
+Worked out by players on r/ForTheKing and the Steam forums; the game does not publish it.
+
+- Each slot rolls on its own, at the weapon's stat as a % (Strength 70 → 70% per slot).
+- Damage = min + (max − min) × slots hit / slots, rounded. Effects and crits need every slot to hit.
+- Each Focus point makes one slot a sure hit. Players report it also raises the other slots: about +10% for the first point, +5% for the second and +3% for each after. These are editable on the page.
+- Crit chance, crit damage and armour are not modelled: no reliable formula has been found.
+
+The code is in `calc.js`; `calc.test.js` checks it (`node --test`).
+
+## Running it
+
+It is a static site with no build step and no dependencies. Serve the folder with any web server, e.g. `python3 -m http.server`, and open http://localhost:8000. It is published with GitHub Pages from the `main` branch.
+
+Unofficial fan tool, not affiliated with IronOak Games.
