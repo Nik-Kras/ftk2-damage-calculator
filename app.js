@@ -2,16 +2,17 @@ import {
   ROLL_STATS, CHARACTER_KEYS, MAX_SLOTS, MAX_FOCUS, clamp,
   analyzeWeapon, defaultState, toSaveFile, fromSaveFile,
 } from './calc.js';
+import { GLYPHS } from './icons.js';
 
 const STATS = {
-  str: { name: 'Strength', color: '#8A3B1E', tint: '#F2D6C6', d: 'M20 4 9 15M20 4h-5M20 4v5M7 13l4 4M5 19l3-3' },
-  vit: { name: 'Vitality', color: '#9E2A2A', tint: '#F3D0CC', d: 'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z' },
-  int: { name: 'Intelligence', color: '#2E4F8A', tint: '#D3DDF0', d: 'M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z' },
-  awa: { name: 'Awareness', color: '#3D6B3A', tint: '#D6E6CF', d: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0' },
-  tal: { name: 'Talent', color: '#7A3F86', tint: '#E9D6EE', d: 'M9 18V5l11-2v13M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0' },
-  spd: { name: 'Speed', color: '#8F5A12', tint: '#F3E0BE', d: 'M13 2 4 14h7l-1 8 9-12h-7z' },
-  lck: { name: 'Luck', color: '#2F6B5E', tint: '#CFE6DF', d: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z' },
-  focus: { name: 'Focus points', color: '#1F5F73', tint: '#CFE3EA', d: 'M12 2 20 12 12 22 4 12zM12 8 15 12 12 16 9 12z' },
+  str: { name: 'Strength' },
+  vit: { name: 'Vitality' },
+  int: { name: 'Intelligence' },
+  awa: { name: 'Awareness' },
+  tal: { name: 'Talent' },
+  spd: { name: 'Speed' },
+  lck: { name: 'Luck' },
+  focus: { name: 'Focus points' },
 };
 const ICON = {
   person: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7',
@@ -54,10 +55,31 @@ function icon(d, { size = 20, stroke = 'currentColor', width = 2, fill = 'none' 
   return svg;
 }
 
+const CREAM = '#EDE0C6';
+const CARVE = '#2B1D14';
+
 function statIcon(key, size = 36) {
-  const s = STATS[key];
-  const node = el('span', { class: 'stat-icon', style: `background:${s.tint};width:${size}px;height:${size}px` });
-  node.append(icon(s.d, { size: size > 32 ? 20 : 18, stroke: s.color }));
+  const ns = 'http://www.w3.org/2000/svg';
+  const glyph = size > 32 ? 24 : 22;
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ width: glyph, height: glyph, viewBox: '0 0 24 24', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  for (const [kind, d, transform] of GLYPHS[key]) {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('d', d);
+    if (transform) path.setAttribute('transform', transform);
+    if (kind === 'f') {
+      path.setAttribute('fill', CREAM);
+    } else {
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', kind === 'c' ? CARVE : CREAM);
+      path.setAttribute('stroke-width', '1.5');
+      path.setAttribute('stroke-linecap', 'round');
+      path.setAttribute('stroke-linejoin', 'round');
+    }
+    svg.append(path);
+  }
+  const node = el('span', { class: 'stat-icon', style: `width:${size}px;height:${size}px` });
+  node.append(svg);
   return node;
 }
 
