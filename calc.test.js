@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeWeapon, focusBonus, fromSaveFile, toSaveFile, defaultState } from './calc.js';
+import { analyzeWeapon, explainColumn, focusBonus, fromSaveFile, toSaveFile, defaultState } from './calc.js';
 
 const hero = { str: 70, vit: 60, int: 40, awa: 75, tal: 45, spd: 50, lck: 40, focus: 3 };
 const bonuses = [10, 5, 3];
@@ -74,4 +74,25 @@ test('loading a file clamps bad values', () => {
   assert.equal(loaded.characters[0].str, 100);
   assert.equal(loaded.characters[0].focus, 0);
   assert.deepEqual([loaded.weapons[0].stat, loaded.weapons[0].slots, loaded.weapons[0].min], ['str', 5, 0]);
+});
+
+test('worked formulas show the numbers that produce each chance and damage', () => {
+  const r = analyzeWeapon({ stat: 'str', slots: 3, min: 0, max: 11 }, hero, bonuses);
+  const e = explainColumn(r, 0);
+  assert.equal(e.slotChance, '70%');
+  assert.deepEqual(e.lines.map((l) => l.chanceText), ['0.70³ = 34.3%', '3 × 0.70² × 0.30 = 44.1%', '3 × 0.70 × 0.30² = 18.9%', '0.30³ = 2.7%']);
+  assert.deepEqual(e.lines.map((l) => l.damageText), ['0 + (11 − 0) × 3/3 = 11', '0 + (11 − 0) × 2/3 = 7.33 → 7', '0 + (11 − 0) × 1/3 = 3.67 → 4', '0 + (11 − 0) × 0/3 = 0']);
+  assert.equal(e.expectedText, '34.3% × 11 + 44.1% × 7 + 18.9% × 4 + 2.7% × 0 = 7.6');
+  assert.equal(e.quickText, '0 + (11 − 0) × 0.70 = 7.7');
+});
+
+test('worked formulas with Focus count the sure hits and use the raised slot chance', () => {
+  const r = analyzeWeapon({ stat: 'str', slots: 3, min: 0, max: 11 }, hero, bonuses);
+  const e = explainColumn(r, 1);
+  assert.equal(e.slotChance, '80%');
+  assert.deepEqual(e.lines.map((l) => l.hits), [3, 2, 1]);
+  assert.equal(e.lines[0].chanceText, '0.80² = 64%');
+  assert.equal(e.quickText, '0 + (11 − 0) × (1 + 2 × 0.80)/3 = 9.5');
+  const all = analyzeWeapon({ stat: 'str', slots: 3, min: 0, max: 11 }, hero, bonuses);
+  assert.equal(explainColumn(all, 3).lines[0].chanceText, '1 = 100%');
 });

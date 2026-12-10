@@ -1,6 +1,6 @@
 import {
   ROLL_STATS, CHARACTER_KEYS, MAX_SLOTS, MAX_FOCUS, clamp,
-  analyzeWeapon, defaultState, toSaveFile, fromSaveFile,
+  analyzeWeapon, explainColumn, defaultState, toSaveFile, fromSaveFile,
 } from './calc.js';
 
 const STATS = {
@@ -23,6 +23,7 @@ const ICON = {
 
 let state = defaultState();
 let leaderboardFocus = 0;
+const expanded = new Set();
 
 const $ = (id) => document.getElementById(id);
 
@@ -283,6 +284,14 @@ function renderResults() {
 
   const board = el('ol', { class: 'board' }, ranked.map((x, i) =>
     el('li', { class: i === 0 ? 'first' : '' },
+      el('button', {
+        class: 'board-row', type: 'button', 'data-key': `row-${x.w.id}`,
+        'aria-expanded': String(expanded.has(x.w.id)), 'aria-controls': `formulas-${x.w.id}`,
+        onclick: () => {
+          if (expanded.has(x.w.id)) expanded.delete(x.w.id); else expanded.add(x.w.id);
+          keepFocus(renderResults);
+        },
+      },
       el('span', { class: 'rank' }, String(i + 1)),
       el('span', { class: 'badge' }, x.letter),
       el('span', { class: 'board-main' },
@@ -296,6 +305,9 @@ function renderResults() {
         el('strong', {}, x.col.expected.toFixed(1)),
         el('span', {}, `perfect ${pct(x.col.perfect)}`),
       ),
+      el('span', { class: 'chevron-cell' }, icon(ICON.chevron, { size: 18, width: 2.4 })),
+      ),
+      expanded.has(x.w.id) ? formulaPanel(x) : null,
     ),
   ));
 
@@ -338,6 +350,31 @@ function renderResults() {
     ),
     el('div', { class: 'matrix-grid' }, matrices),
   ));
+}
+
+function formulaPanel(x) {
+  const e = explainColumn(x.r, x.col.focus);
+  const stat = STATS[x.w.stat].name;
+  const intro = e.focus
+    ? `${e.focus} slot${e.focus > 1 ? 's' : ''} hit for sure (Focus). The other ${e.rolled} roll at ${e.slotChance}: ${stat} ${Math.round(x.r.chance * 100)}% + Focus bonus.`
+    : `Each of the ${x.r.slots} slots rolls at ${e.slotChance} (${stat}).`;
+  return el('div', { class: 'formulas', id: `formulas-${x.w.id}` },
+    el('p', { class: 'formula-intro' }, intro),
+    el('table', { class: 'formula-table' },
+      el('thead', {}, el('tr', {},
+        el('th', { scope: 'col' }, 'Hits'),
+        el('th', { scope: 'col' }, 'Chance'),
+        el('th', { scope: 'col' }, 'Damage'),
+      )),
+      el('tbody', {}, e.lines.map((l) => el('tr', {},
+        el('th', { scope: 'row' }, `${l.hits}/${x.r.slots}`),
+        el('td', {}, el('code', {}, l.chanceText)),
+        el('td', {}, el('code', {}, l.damageText)),
+      ))),
+    ),
+    el('p', {}, el('strong', {}, 'Expected damage '), el('code', {}, e.expectedText)),
+    el('p', { class: 'formula-note' }, 'Quick check, before rounding: min + (max − min) × average share of slots hit ', el('code', {}, e.quickText)),
+  );
 }
 
 $('show-all').addEventListener('click', () => {

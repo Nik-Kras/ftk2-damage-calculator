@@ -42,6 +42,7 @@ export function analyzeWeapon(weapon, character, bonuses) {
     }
     columns.push({
       focus,
+      p,
       dist,
       expected: dist.reduce((sum, d, hits) => sum + d * damageFor(hits), 0),
       perfect: dist[slots],
@@ -66,7 +67,54 @@ export function analyzeWeapon(weapon, character, bonuses) {
     });
   }
 
-  return { slots, chance, columns, rows };
+  return { slots, chance, min, max, columns, rows, damageFor };
+}
+
+const SUPERSCRIPT = ['⁰', '¹', '²', '³', '⁴', '⁵'];
+const num = (x, digits = 2) => (Number.isInteger(x) ? String(x) : x.toFixed(digits));
+const percent = (x) => {
+  const v = x * 100;
+  return `${Number.isInteger(Math.round(v * 10) / 10) ? Math.round(v) : (Math.round(v * 10) / 10).toFixed(1)}%`;
+};
+const power = (base, exp) => (exp === 1 ? base : `${base}${SUPERSCRIPT[exp]}`);
+
+// Worked formulas for one Focus column of analyzeWeapon's result, with the real numbers in.
+export function explainColumn(analysis, focus) {
+  const { slots, min, max, damageFor } = analysis;
+  const col = analysis.columns[focus];
+  const rolled = slots - focus;
+  const hit = num(col.p), miss = num(1 - col.p);
+
+  const lines = [];
+  for (let hits = slots; hits >= focus; hits--) {
+    const j = hits - focus;
+    const raw = min + ((max - min) * hits) / slots;
+    const damage = damageFor(hits);
+    const coefficient = binomial(rolled, j);
+    const terms = [];
+    if (coefficient !== 1) terms.push(String(coefficient));
+    if (j > 0) terms.push(power(hit, j));
+    if (rolled - j > 0) terms.push(power(miss, rolled - j));
+    const chance = col.dist[hits];
+    lines.push({
+      hits,
+      damage,
+      chance,
+      damageText: `${min} + (${max} − ${min}) × ${hits}/${slots} = ${num(raw)}${Number.isInteger(raw) ? '' : ` → ${damage}`}`,
+      chanceText: `${terms.length ? terms.join(' × ') : '1'} = ${percent(chance)}`,
+    });
+  }
+
+  const averageHits = focus + rolled * col.p;
+  return {
+    slotChance: percent(col.p),
+    focus,
+    rolled,
+    lines,
+    expected: col.expected,
+    expectedText: `${lines.map((l) => `${percent(l.chance)} × ${l.damage}`).join(' + ')} = ${num(col.expected, 1)}`,
+    quickText: `${min} + (${max} − ${min}) × ${focus ? `(${focus} + ${rolled} × ${hit})` : hit}${focus ? `/${slots}` : ''} = ${num(min + ((max - min) * averageHits) / slots, 1)}`,
+  };
 }
 
 export function defaultState() {
