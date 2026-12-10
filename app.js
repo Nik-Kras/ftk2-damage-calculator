@@ -179,14 +179,34 @@ function refreshStatOptions() {
   }
 }
 
-let openWeapon = null;
+let selectedWeapon = null;
 
 const weaponMeta = (w) => `${clamp(w.slots, 1, MAX_SLOTS)} slots · ${clamp(w.min, 0, 9999)}–${clamp(w.max, 0, 9999)} dmg`;
 
-function weaponDetails(w, metaNode) {
+function rowFor(id) {
+  return document.querySelector(`[data-key="row-w-${id}"]`);
+}
+
+// Scroll only the weapon list (not the page) so the row is in view below the sticky header.
+function revealRow(id) {
+  const row = rowFor(id);
+  const list = row?.closest('.weapon-list');
+  if (!list) return;
+  const head = row.closest('.weapon-group').querySelector('.weapon-group-head').offsetHeight;
+  const top = row.offsetTop - head;
+  const bottom = row.offsetTop + row.offsetHeight;
+  if (top < list.scrollTop) list.scrollTop = top;
+  else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+}
+
+function weaponCard(w, index) {
+  const shown = w.shown !== false;
   const pipButtons = [];
   const slotsValue = el('strong', {}, String(w.slots));
-  const refreshMeta = () => { metaNode.textContent = weaponMeta(w); };
+  const refreshMeta = () => {
+    const meta = rowFor(w.id)?.querySelector('.weapon-row-meta');
+    if (meta) meta.textContent = weaponMeta(w);
+  };
 
   const setSlots = (n) => {
     w.slots = n;
@@ -211,23 +231,39 @@ function weaponDetails(w, metaNode) {
       w.stat = e.target.value;
       keepFocus(renderWeapons);
       renderResults();
-      document.querySelector(`[data-key="row-w-${w.id}"]`)?.scrollIntoView({ block: 'nearest' });
     },
   }, ROLL_STATS.map((key) => el('option', { value: key }, statOptionText(key))));
   select.value = w.stat;
 
-  return el('div', { class: 'weapon-details', id: `weapon-${w.id}` },
-    el('label', { class: 'field-label' }, 'Name',
+  return el('div', { class: shown ? 'card weapon' : 'card weapon is-hidden', id: 'weapon-details', 'aria-label': `${w.name || 'Weapon'} details` },
+    el('div', { class: 'weapon-head' },
+      el('span', { class: 'badge' }, letterOf(index)),
       el('input', {
-        class: 'weapon-name', type: 'text', value: w.name, autocomplete: 'off', 'data-key': `name-${w.id}`,
+        class: 'weapon-name', type: 'text', 'aria-label': 'Weapon name', value: w.name, autocomplete: 'off', 'data-key': `name-${w.id}`,
         oninput: (e) => {
           w.name = e.target.value;
-          const label = document.querySelector(`[data-key="row-w-${w.id}"] .weapon-row-name`);
+          const label = rowFor(w.id)?.querySelector('.weapon-row-name');
           if (label) label.textContent = w.name || 'Weapon';
           renderResults();
         },
+        onchange: renderWeaponList,
       }),
+      el('button', {
+        class: 'icon-btn', type: 'button', 'aria-label': `Remove ${w.name || 'weapon'}`,
+        disabled: state.weapons.length <= 1,
+        onclick: () => {
+          state.weapons = state.weapons.filter((x) => x.id !== w.id);
+          selectedWeapon = null;
+          renderWeapons();
+          renderResults();
+          document.querySelector('[data-key="add-weapon"]')?.focus();
+        },
+      }, icon(ICON.trash)),
     ),
+    el('button', {
+      class: 'switch', type: 'button', role: 'switch', 'aria-checked': String(shown), 'data-key': `show-${w.id}`,
+      onclick: () => { w.shown = !shown; keepFocus(() => { renderWeapons(); renderResults(); }); },
+    }, el('span', { class: 'switch-track' }, el('span', { class: 'switch-thumb' })), shown ? 'In results' : 'Hidden from results'),
     el('label', { class: 'field-label' }, 'Rolls on',
       el('span', { class: 'select-wrap' },
         el('span', { class: 'select-icon' }, statIcon(w.stat, 32)),
@@ -239,65 +275,30 @@ function weaponDetails(w, metaNode) {
       el('span', { class: 'slot-label', id: `slots-${w.id}` }, 'Slots ', slotsValue),
       el('div', { class: 'slots', role: 'radiogroup', 'aria-labelledby': `slots-${w.id}` }, pipButtons),
     ),
-    el('div', { class: 'details-foot' },
-      el('label', { class: 'field-label' }, 'Damage',
-        el('span', { class: 'damage' },
-          el('input', { type: 'number', inputmode: 'numeric', min: '0', 'aria-label': 'Min damage', value: String(w.min), oninput: (e) => { w.min = numberValue(e.target); refreshMeta(); renderResults(); } }),
-          '–',
-          el('input', { type: 'number', inputmode: 'numeric', min: '0', 'aria-label': 'Max damage', value: String(w.max), oninput: (e) => { w.max = numberValue(e.target); refreshMeta(); renderResults(); } }),
-        ),
+    el('label', { class: 'field-label' }, 'Damage',
+      el('span', { class: 'damage' },
+        el('input', { type: 'number', inputmode: 'numeric', min: '0', 'aria-label': 'Min damage', value: String(w.min), oninput: (e) => { w.min = numberValue(e.target); refreshMeta(); renderResults(); } }),
+        '–',
+        el('input', { type: 'number', inputmode: 'numeric', min: '0', 'aria-label': 'Max damage', value: String(w.max), oninput: (e) => { w.max = numberValue(e.target); refreshMeta(); renderResults(); } }),
       ),
-      el('button', {
-        class: 'danger-link', type: 'button', disabled: state.weapons.length <= 1,
-        onclick: () => {
-          state.weapons = state.weapons.filter((x) => x.id !== w.id);
-          openWeapon = null;
-          renderWeapons();
-          renderResults();
-          document.querySelector('[data-key="add-weapon"]')?.focus();
-        },
-      }, icon(ICON.trash, { size: 18 }), 'Remove weapon'),
     ),
   );
 }
 
-function weaponItem(w, index) {
-  const shown = w.shown !== false;
-  const isOpen = openWeapon === w.id;
-  const meta = el('span', { class: 'weapon-row-meta' }, weaponMeta(w));
-  return el('li', { class: `weapon-item${shown ? '' : ' is-hidden'}${isOpen ? ' is-open' : ''}` },
-    el('div', { class: 'weapon-row-wrap' },
-      el('button', {
-        class: 'weapon-row', type: 'button', 'data-key': `row-w-${w.id}`,
-        'aria-expanded': String(isOpen), 'aria-controls': `weapon-${w.id}`,
-        onclick: () => { openWeapon = isOpen ? null : w.id; keepFocus(renderWeapons); },
-      },
-        el('span', { class: 'badge small' }, letterOf(index)),
-        el('span', { class: 'weapon-row-text' }, el('span', { class: 'weapon-row-name' }, w.name || 'Weapon'), meta),
-        el('span', { class: 'chevron-cell' }, icon(ICON.chevron, { size: 18, width: 2.4 })),
-      ),
-      el('button', {
-        class: 'switch compact', type: 'button', role: 'switch', 'aria-checked': String(shown), 'data-key': `show-${w.id}`,
-        'aria-label': `Show ${w.name || 'weapon'} in results`, title: shown ? 'In results' : 'Hidden from results',
-        onclick: () => { w.shown = !shown; keepFocus(() => { renderWeapons(); renderResults(); }); },
-      }, el('span', { class: 'switch-track' }, el('span', { class: 'switch-thumb' }))),
-    ),
-    isOpen ? weaponDetails(w, meta) : null,
-  );
-}
-
-function renderWeapons() {
+function weaponGroups() {
   const indexed = state.weapons.map((w, index) => ({ w, index }));
-  const groups = ROLL_STATS
+  return ROLL_STATS
     .map((stat) => ({
       stat,
       items: indexed.filter((x) => x.w.stat === stat)
         .sort((a, b) => (a.w.name || '').localeCompare(b.w.name || '', undefined, { sensitivity: 'base' })),
     }))
     .filter((g) => g.items.length);
-  const shownCount = state.weapons.filter((w) => w.shown !== false).length;
+}
 
-  $('weapons').replaceChildren(
+function weaponBrowser(groups) {
+  const shownCount = state.weapons.filter((w) => w.shown !== false).length;
+  return el('div', { class: 'card weapon-browser' },
     el('div', { class: 'weapon-toolbar' },
       el('span', {}, `${state.weapons.length} weapons · ${shownCount} in results`),
       el('button', {
@@ -305,22 +306,58 @@ function renderWeapons() {
         onclick: () => {
           const w = { id: state.nextId++, name: `Weapon ${letterOf(state.weapons.length)}`, stat: 'str', slots: 3, min: 0, max: 10, shown: true };
           state.weapons.push(w);
-          openWeapon = w.id;
+          selectedWeapon = w.id;
           renderWeapons();
           renderResults();
-          const input = document.querySelector(`[data-key="name-${w.id}"]`);
-          input?.scrollIntoView({ block: 'nearest' });
-          input?.select();
+          document.querySelector(`[data-key="name-${w.id}"]`)?.select();
         },
-      }, icon(ICON.plus, { size: 16, width: 2.6 }), 'Add weapon'),
+      }, icon(ICON.plus, { size: 16, width: 2.6 }), 'Add'),
     ),
     el('div', { class: 'weapon-list' },
       groups.map((g) => el('section', { class: 'weapon-group', 'aria-label': STATS[g.stat].name },
-        el('h3', { class: 'weapon-group-head' }, statIcon(g.stat, 28), STATS[g.stat].name, el('span', {}, String(g.items.length))),
-        el('ul', {}, g.items.map(({ w, index }) => weaponItem(w, index))),
+        el('h3', { class: 'weapon-group-head' }, statIcon(g.stat, 26), STATS[g.stat].name, el('span', {}, String(g.items.length))),
+        el('ul', {}, g.items.map(({ w, index }) => {
+          const shown = w.shown !== false;
+          return el('li', {},
+            el('button', {
+              class: shown ? 'weapon-row' : 'weapon-row is-hidden', type: 'button', 'data-key': `row-w-${w.id}`,
+              'aria-current': w.id === selectedWeapon ? 'true' : null, 'aria-controls': 'weapon-details',
+              onclick: () => { selectedWeapon = w.id; keepFocus(renderWeapons); },
+            },
+              el('span', { class: 'badge small' }, letterOf(index)),
+              el('span', { class: 'weapon-row-text' },
+                el('span', { class: 'weapon-row-name' }, w.name || 'Weapon'),
+                el('span', { class: 'weapon-row-meta' }, weaponMeta(w)),
+              ),
+              shown ? null : el('span', { class: 'hidden-tag' }, 'hidden'),
+            ),
+          );
+        })),
       )),
     ),
   );
+}
+
+// Swap in a fresh list (re-sorted), keeping its scroll position, without touching the detail card.
+function placeBrowser(browser, previousScroll) {
+  const current = $('weapons').querySelector('.weapon-browser');
+  if (current) current.replaceWith(browser); else $('weapons').prepend(browser);
+  browser.querySelector('.weapon-list').scrollTop = previousScroll;
+  revealRow(selectedWeapon);
+}
+
+function renderWeaponList() {
+  const previousScroll = document.querySelector('.weapon-list')?.scrollTop ?? 0;
+  keepFocus(() => placeBrowser(weaponBrowser(weaponGroups()), previousScroll));
+}
+
+function renderWeapons() {
+  const groups = weaponGroups();
+  if (!state.weapons.some((w) => w.id === selectedWeapon)) selectedWeapon = groups[0].items[0].w.id;
+  const index = state.weapons.findIndex((w) => w.id === selectedWeapon);
+  const previousScroll = document.querySelector('.weapon-list')?.scrollTop ?? 0;
+  $('weapons').replaceChildren(weaponCard(state.weapons[index], index));
+  placeBrowser(weaponBrowser(groups), previousScroll);
 }
 
 /* Results */
