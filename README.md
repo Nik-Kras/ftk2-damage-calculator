@@ -1,25 +1,41 @@
-# For The King II Damage Calculator
+# For The King 2 Damage Calculator
 
-A free, unofficial calculator for For The King II. Enter your character's stats and your weapons, and see:
+**Use it here: https://nik-kras.github.io/ftk2-damage-calculator/**
 
-- **Leaderboard**: expected damage of each weapon, with 0, 1, 2… Focus spent. Click a weapon to see the formulas behind its numbers.
-- **Chance to deal each damage**: for every weapon, the chance of each damage value at each Focus level.
+A free damage calculator for **For The King II** (For The King 2, FTK2). Enter your hero's stats and your weapons to see:
 
-You can keep several characters and a whole inventory of weapons: they sit in a list grouped by the stat they roll on, and the one you pick opens beside it for editing. Switch weapons in and out of the results. Your setup is remembered in this browser between visits; Export / Import saves or loads it as a `.json` file (to move it to another device), and Reset goes back to the example.
+- **the chance of every damage roll**, with and without Focus;
+- **expected damage** of each weapon, ranked on a leaderboard so you can compare weapons on the same hero;
+- **the formulas behind every number**: click a weapon in the leaderboard to see how each chance and damage value is worked out.
 
-## The maths
+![For The King 2 damage calculator](screenshot.png)
 
-Worked out by players on r/ForTheKing and the Steam forums; the game does not publish it.
+## What you can do
 
-- Each slot rolls on its own, at the weapon's stat as a % (Strength 70 → 70% per slot).
-- Damage = min + (max − min) × slots hit / slots, rounded. Effects and crits need every slot to hit.
-- Each Focus point makes one slot a sure hit. Players report it also raises the other slots: about +10% for the first point, +5% for the second and +3% for each after. These are editable on the page.
+- Keep several characters (Strength, Vitality, Intelligence, Awareness, Talent, Speed, Luck and Focus points) and switch between them.
+- Add your whole inventory of weapons: they are listed by the stat they roll on, and the one you pick opens beside the list for editing.
+- Switch weapons in or out of the comparison.
+- Your setup is remembered in your browser. Export saves it as a file; Import loads it back, e.g. on another device. Reset goes back to the example.
+
+Nothing is sent anywhere: the page runs entirely in your browser, with no accounts, tracking or ads.
+
+## How the maths works
+
+The game does not publish its formulas; these were worked out by players on r/ForTheKing and the Steam forums.
+
+- **Slot rolls.** Each slot rolls on its own, at the weapon's stat as a percentage: with Strength 70, each Strength slot hits 70% of the time. A 3-slot weapon hits all 3 slots with 0.70³ = 34.3%.
+- **Damage.** Damage = min + (max − min) × slots hit / slots, rounded. A 0–11 weapon deals 0, 4, 7 or 11 for 0–3 hits.
+- **Focus.** Each Focus point makes one slot a sure hit. Players report it also raises the other slots: +10% for the 1st point, +5% for the 2nd and +3% for each one after.
+- **Expected damage** is the sum of chance × damage over every possible number of hits.
+- **Perfect rolls.** Status effects and critical hits need every slot to hit.
 - Crit chance, crit damage and armour are not modelled: no reliable formula has been found.
 
-The code is in `calc.js`; `calc.test.js` checks it (`node --test`).
+The maths is in [`calc.js`](calc.js) and is checked by [`calc.test.js`](calc.test.js) (`node --test`). If you find numbers that don't match the game, please open an issue.
 
-## Running it
+## Running it yourself
 
-It is a static site with no build step and no dependencies. Serve the folder with any web server, e.g. `python3 -m http.server`, and open http://localhost:8000. It is published with GitHub Pages from the `main` branch.
+A static site with no build step and no dependencies. Serve the folder with any web server, e.g. `python3 -m http.server`, and open http://localhost:8000. It is published with GitHub Pages from the `main` branch.
+
+## Credits
 
 Unofficial fan tool, not affiliated with IronOak Games. The stat icons in `icons/` are © IronOak Games, taken from the [For The King wiki](https://fortheking.wiki.gg/wiki/Stats_(FTK2)).

@@ -286,16 +286,5 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .heat-4 { background: #C4912E; color: #1E140C; }
 .heat-5 { background: #9C7A3C; color: #FFF6DF; }
 
-/* Focus bonus */
-.bonus {
-  max-width: 640px; background: #2E1E13; border-radius: 12px; box-shadow: inset 0 0 0 2px #5A3A22;
-  padding: 12px 16px; font-size: 15px; color: #E6D6B4;
-}
-.bonus summary { cursor: pointer; font-weight: 700; min-height: 28px; }
-.bonus p { margin: 8px 0 10px; color: var(--on-dark-soft); }
-.bonus-fields { display: flex; flex-wrap: wrap; gap: 12px; }
-.bonus-fields label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
-.bonus-fields input { width: 90px; }
-
 footer { font-size: 14px; color: #A8977A; text-align: center; }
 footer a { color: #CDB98F; }

@@ -1,5 +1,5 @@
 import {
-  ROLL_STATS, CHARACTER_KEYS, MAX_SLOTS, MAX_FOCUS, clamp,
+  ROLL_STATS, CHARACTER_KEYS, MAX_SLOTS, MAX_FOCUS, FOCUS_BONUS, clamp,
   analyzeWeapon, explainColumn, defaultState, toSaveFile, fromSaveFile,
 } from './calc.js';
 
@@ -370,7 +370,7 @@ function renderResults() {
   $('res-h').textContent = `3 · Results for ${ch.name || 'this hero'}`;
 
   const all = state.weapons.map((w, i) => ({ w, letter: letterOf(i) }));
-  const shown = all.filter((x) => x.w.shown !== false).map((x) => ({ ...x, r: analyzeWeapon(x.w, ch, state.focusBonus) }));
+  const shown = all.filter((x) => x.w.shown !== false).map((x) => ({ ...x, r: analyzeWeapon(x.w, ch, FOCUS_BONUS) }));
   const hiddenCount = all.length - shown.length;
   $('shown-text').textContent = `Comparing ${shown.length} of ${all.length} weapons`;
   $('show-all').hidden = hiddenCount === 0;
@@ -501,18 +501,6 @@ $('show-all').addEventListener('click', () => {
   renderResults();
 });
 
-/* Focus bonus */
-
-function renderBonus() {
-  state.focusBonus.forEach((b, i) => { $(`bonus-${i}`).value = String(b); });
-}
-[0, 1, 2].forEach((i) => {
-  $(`bonus-${i}`).addEventListener('input', (e) => {
-    state.focusBonus[i] = numberValue(e.target);
-    renderResults();
-  });
-});
-
 /* Import / export */
 
 $('export-btn').addEventListener('click', () => {
@@ -553,7 +541,6 @@ function renderAll() {
   renderCharacter();
   renderWeapons();
   renderResults();
-  renderBonus();
 }
 
 renderAll();

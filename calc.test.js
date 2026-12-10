@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeWeapon, explainColumn, focusBonus, fromSaveFile, toSaveFile, defaultState } from './calc.js';
+import { analyzeWeapon, explainColumn, focusBonus, fromSaveFile, toSaveFile, defaultState, FOCUS_BONUS } from './calc.js';
 
 const hero = { str: 70, vit: 60, int: 40, awa: 75, tal: 45, spd: 50, lck: 40, focus: 3 };
-const bonuses = [10, 5, 3];
+const bonuses = FOCUS_BONUS;
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
 test('perfect roll without Focus is chance to the power of slots', () => {

@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>For The King II Damage Calculator</title>
-<meta name="description" content="Chance to deal each damage and expected damage for For The King II weapons, with and without Focus.">
+<title>For The King 2 Damage Calculator – hit chance, Focus and expected damage</title>
+<meta name="description" content="Free For The King 2 (For The King II) damage calculator. Enter your character's stats and weapons to see the chance of every damage roll, expected damage with and without Focus, and the formulas behind them.">
+<meta name="keywords" content="For The King 2, For The King II, FTK2, damage calculator, hit chance, focus, slot roll, weapon comparison, expected damage">
+<link rel="canonical" href="https://nik-kras.github.io/ftk2-damage-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="For The King 2 Damage Calculator">
+<meta property="og:description" content="Chance of every damage roll and expected damage for your For The King II weapons, with and without Focus.">
+<meta property="og:url" content="https://nik-kras.github.io/ftk2-damage-calculator/">
+<meta property="og:image" content="https://nik-kras.github.io/ftk2-damage-calculator/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1C120B">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"For The King 2 Damage Calculator","alternateName":["For The King II Damage Calculator","FTK2 Damage Calculator"],"url":"https://nik-kras.github.io/ftk2-damage-calculator/","description":"Calculates the chance of every damage roll and the expected damage of For The King II weapons, with and without Focus.","applicationCategory":"GameApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%234A2E1A'/%3E%3Cpath d='M4 18h16M5 16 4 8l4.5 3.5L12 5l3.5 6.5L20 8l-1 8z' fill='none' stroke='%23F1D58A' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,8 +32,8 @@
 <header class="top">
   <span class="crest" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F1D58A" stroke-width="1.8" stroke-linejoin="round"><path d="M3 19h18M4 16 3 7l5 4 4-7 4 7 5-4-1 9z"/></svg></span>
   <div class="title">
-    <h1>Damage Calculator</h1>
-    <p>For The King II · test weapons on your hero, with and without Focus</p>
+    <h1>For The King II Damage Calculator</h1>
+    <p>Hit chance, Focus and expected damage for every weapon on your hero</p>
   </div>
   <div class="file-actions">
     <label class="ghost-btn">
@@ -68,18 +82,8 @@
     <button id="show-all" class="text-btn" type="button" hidden>Show all</button>
   </div>
   <div id="results"></div>
-  <p class="note">Each slot rolls on its own. Every hit adds damage, from min to max. Effects and crits need all slots to hit.</p>
+  <p class="note">Each slot rolls on its own. Every hit adds damage, from min to max. Each Focus point makes one slot a sure hit and, as players report, raises the other slots by +10% (1st point), +5% (2nd) and +3% (each after). Effects and crits need all slots to hit.</p>
 </section>
-
-<details class="bonus">
-  <summary>Focus bonus to the other slots</summary>
-  <p>Players report each Focus point also raises the remaining slots. Change these if your game shows other numbers.</p>
-  <div class="bonus-fields">
-    <label>1st point<input id="bonus-0" type="number" inputmode="numeric" min="0" max="100"></label>
-    <label>2nd point<input id="bonus-1" type="number" inputmode="numeric" min="0" max="100"></label>
-    <label>Each after<input id="bonus-2" type="number" inputmode="numeric" min="0" max="100"></label>
-  </div>
-</details>
 
 <footer>Math from player research on r/ForTheKing and Steam. Unofficial fan tool, not affiliated with IronOak Games. Game icons © IronOak Games, via the <a href="https://fortheking.wiki.gg/wiki/Stats_(FTK2)">For The King wiki</a>.</footer>
 </div>

@@ -1,6 +1,6 @@
 // Combat roll maths for For The King II, as players have worked it out.
 // Each slot rolls on its own at the stat's %. Each Focus point makes one slot a
-// sure hit and raises the chance of the remaining slots (bonus is editable).
+// sure hit and raises the chance of the remaining slots (FOCUS_BONUS).
 // Damage = min + (max - min) * hits / slots, rounded.
 
 export const ROLL_STATS = ['str', 'int', 'awa', 'tal', 'spd', 'vit', 'lck'];
@@ -8,6 +8,8 @@ export const CHARACTER_KEYS = ['str', 'vit', 'int', 'awa', 'tal', 'spd', 'lck', 
 export const MAX_SLOTS = 5;
 export const MAX_FOCUS = 20;
 export const SAVE_FILE_APP = 'ftk2-damage-calculator';
+// Player-reported raise to the other slots: +10% for the 1st Focus point, +5% for the 2nd, +3% for each after.
+export const FOCUS_BONUS = [10, 5, 3];
 
 export const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, Number(value) || 0));
 
@@ -121,7 +123,6 @@ export function defaultState() {
   return {
     nextId: 4,
     active: 3,
-    focusBonus: [10, 5, 3],
     characters: [{ id: 3, name: 'Hero', str: 70, vit: 60, int: 40, awa: 75, tal: 45, spd: 50, lck: 40, focus: 3 }],
     weapons: [
       { id: 1, name: 'Broadsword', stat: 'str', slots: 3, min: 0, max: 11, shown: true },
@@ -135,7 +136,6 @@ export function toSaveFile(state) {
     app: SAVE_FILE_APP,
     version: 1,
     active: state.active,
-    focusBonus: state.focusBonus.map((b) => clamp(b, 0, 100)),
     characters: state.characters.map((c) => {
       const out = { id: c.id, name: String(c.name) };
       for (const k of CHARACTER_KEYS) out[k] = clamp(c[k], 0, k === 'focus' ? MAX_FOCUS : 100);
@@ -179,11 +179,9 @@ export function fromSaveFile(data) {
     max: clamp(w.max, 0, 9999),
     shown: w.shown !== false,
   }));
-  const fb = Array.isArray(data.focusBonus) ? data.focusBonus : [10, 5, 3];
   return {
     nextId: id,
     active: characters[activeIndex].id,
-    focusBonus: [0, 1, 2].map((i) => clamp(fb[i], 0, 100)),
     characters,
     weapons,
   };
