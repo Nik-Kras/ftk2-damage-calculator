@@ -161,9 +161,9 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .weapon-row-name { font-size: 16px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .weapon-row-meta { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .hidden-tag { font-size: 12px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; }
-.weapon { gap: 14px; }
+.weapon { gap: 14px; padding: 14px 16px 16px; }
 .weapon.is-hidden { opacity: .75; }
-.weapon-head { display: flex; align-items: center; gap: 8px; }
+.weapon-head { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 2px solid #DCC9A0; }
 .weapon-name {
   flex: 1; font-family: Cinzel, Georgia, serif; font-weight: 800; font-size: 18px;
   background: transparent; border-color: transparent;
@@ -174,7 +174,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   color: var(--danger); display: flex; align-items: center; justify-content: center;
 }
 .switch {
-  align-self: flex-start; height: 36px; padding: 0 12px 0 6px; margin: -6px 0 -4px; border-radius: 18px;
+  flex: none; height: 44px; padding: 0 8px; border-radius: 22px;
   border: 0; background: transparent; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;
 }
 .switch-track {
@@ -182,6 +182,21 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   background: #A08C66; justify-content: flex-start; transition: background .15s;
 }
 .switch[aria-checked=true] .switch-track { background: #3F7A4A; justify-content: flex-end; }
+.switch:hover { background: rgba(74, 46, 26, .06); }
+@media (max-width: 480px) { .switch-label { display: none; } }
+.weapon-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+.weapon-field {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  flex: 1 1 170px; padding: 10px 12px; border-radius: 10px; background: var(--parchment-light);
+}
+.weapon-field.rolls { flex: 1 1 100%; }
+.weapon-field.rolls .select-wrap { max-width: 360px; }
+.weapon-field.slots-field { flex: 1 1 200px; }
+.field-name { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.field-name strong { margin-left: 4px; font-size: 14px; color: var(--ink); }
+.weapon-field .slots { gap: 0; margin: -4px 0 -4px -6px; }
+.weapon-field .slot { width: 36px; }
+.weapon-field .select-wrap select { font-size: 16px; }
 .switch-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--field); box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
 .field-label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ink-soft); }
 .select-wrap { position: relative; display: flex; align-items: center; }
@@ -191,7 +206,6 @@ button:disabled { cursor: not-allowed; opacity: .45; }
   font-size: 17px; font-weight: 700; cursor: pointer;
 }
 .select-wrap .chevron { position: absolute; right: 12px; pointer-events: none; }
-.slot-label strong { color: var(--ink); }
 .slots { display: flex; gap: 2px; }
 .slot { width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; }
 .pip { width: 22px; height: 22px; border-radius: 50%; border: 2px dashed #A08C66; background: transparent; }
