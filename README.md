@@ -5,7 +5,7 @@ A free, unofficial calculator for For The King II. Enter your character's stats 
 - **Leaderboard**: expected damage of each weapon, with 0, 1, 2… Focus spent. Click a weapon to see the formulas behind its numbers.
 - **Chance to deal each damage**: for every weapon, the chance of each damage value at each Focus level.
 
-You can keep several characters and many weapons, switch weapons in and out of the results, and save or load everything as a `.json` file (Export / Import).
+You can keep several characters and many weapons and switch weapons in and out of the results. Your setup is remembered in this browser between visits; Export / Import saves or loads it as a `.json` file (to move it to another device), and Reset goes back to the example.
 
 ## The maths
 

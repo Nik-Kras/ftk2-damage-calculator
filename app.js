@@ -21,7 +21,28 @@ const ICON = {
   crown: 'M3 18h18L20 8l-5 4-3-7-3 7-5-4z',
 };
 
-let state = defaultState();
+const STORAGE_KEY = 'ftk2-calculator';
+
+// Progress lives in this browser's localStorage. Storage can be blocked (private
+// windows, strict settings); then the page still works, it just won't remember.
+function loadSaved() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? fromSaveFile(JSON.parse(saved)) : defaultState();
+  } catch {
+    return defaultState();
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSaveFile(state)));
+  } catch {
+    // Storage unavailable or full: nothing to do, the page keeps working.
+  }
+}
+
+let state = loadSaved();
 let leaderboardFocus = 0;
 const expanded = new Set();
 
@@ -248,6 +269,7 @@ function renderWeapons() {
 /* Results */
 
 function renderResults() {
+  save();
   const ch = activeCharacter();
   $('res-h').textContent = `3 · Results for ${ch.name || 'this hero'}`;
 
@@ -406,6 +428,15 @@ $('export-btn').addEventListener('click', () => {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   say('Saved ftk2-calculator.json');
+});
+
+$('reset-btn').addEventListener('click', () => {
+  if (!window.confirm('Replace all your characters and weapons with the example? Export first if you want to keep them.')) return;
+  state = defaultState();
+  leaderboardFocus = 0;
+  expanded.clear();
+  renderAll();
+  say('Reset to the example.');
 });
 
 $('import-file').addEventListener('change', async (e) => {
